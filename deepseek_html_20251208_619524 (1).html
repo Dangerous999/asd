@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المغامر العربي - لعبة المنصة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FF);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #2C5530;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .subtitle {
+            color: #8B4513;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 5px solid #8B4513;
+        }
+        
+        #gameCanvas {
+            background-color: #87CEEB;
+            display: block;
+        }
+        
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 15px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0));
+            pointer-events: none;
+        }
+        
+        .ui-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        .ui-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .controls {
+            background-color: rgba(139, 69, 19, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+            max-width: 800px;
+        }
+        
+        .controls h3 {
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        .keys {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .key {
+            background-color: #333;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            min-width: 70px;
+            text-align: center;
+        }
+        
+        .key-arrow {
+            background-color: #555;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .space-key {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 30px;
+        }
+        
+        .stage-indicator {
+            font-size: 1.8rem;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        #startBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        #resetBtn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        #pauseBtn {
+            background-color: #FF9800;
+            color: white;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions h3 {
+            color: #2C5530;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .instructions ul {
+            padding-right: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .arabic-decoration {
+            font-size: 1.8rem;
+            color: #8B4513;
+            margin: 5px;
+        }
+        
+        @media (max-width: 850px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .controls, .instructions {
+                width: 95%;
+            }
+            
+            .keys {
+                gap: 10px;
+            }
+            
+            .key {
+                padding: 6px 10px;
+                min-width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><span class="arabic-decoration">✦</span> المغامر العربي <span class="arabic-decoration">✦</span></h1>
+        <div class="subtitle">لعبة منصة مثيرة مليئة بالتحديات!</div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        
+        <div class="ui-overlay">
+            <div class="ui-row">
+                <div class="ui-item">
+                    <span>النقاط:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="ui-item">
+                    <span>المرحلة:</span>
+                    <span id="stage" class="stage-indicator">1</span>
+                </div>
+            </div>
+            <div class="ui-row">
+                <div class="ui-item">
+                    <span>الحياة:</span>
+                    <span id="lives">3</span>
+                </div>
+                <div class="ui-item">
+                    <span>الهفت:</span>
+                    <span id="coins">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <h3>أزرار التحكم</h3>
+        <div class="keys">
+            <div class="key key-arrow">←</div>
+            <div class="key key-arrow">→</div>
+            <div class="key key-arrow">↑</div>
+            <div class="key space-key">Space</div>
+        </div>
+        <div class="keys">
+            <span>التحرك لليسار</span>
+            <span>التحرك لليمين</span>
+            <span>القفز</span>
+            <span>قفز عالي</span>
+        </div>
+    </div>
+    
+    <div class="buttons">
+        <button id="startBtn">ابدأ اللعبة</button>
+        <button id="pauseBtn">إيقاف/متابعة</button>
+        <button id="resetBtn">إعادة تشغيل</button>
+    </div>
+    
+    <div class="instructions">
+        <h3>تعليمات اللعبة</h3>
+        <ul>
+            <li>تحكم بالشخصية لجمع الهفت (العملات) وتجنب الأعداء</li>
+            <li>كل 10 عملات تمنحك حياة إضافية</li>
+            <li>تخطى العقبات ووصل إلى العلم الأخضر لإكمال المرحلة</li>
+            <li>انتبه للحفر والوحوش المتحركة</li>
+            <li>كل مرحلة أصعب من سابقتها مع المزيد من التحديات</li>
+            <li>حاول الحصول على أعلى نقاط ممكنة!</li>
+        </ul>
+    </div>
+
+    <script>
+        // الحصول على عناصر DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const coinsElement = document.getElementById('coins');
+        const livesElement = document.getElementById('lives');
+        const stageElement = document.getElementById('stage');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // حالة اللعبة
+        let game = {
+            running: false,
+            paused: false,
+            score: 0,
+            coins: 0,
+            lives: 3,
+            stage: 1,
+            gameOver: false
+        };
+
+        // العناصر الأساسية للعبة
+        const player = {
+            x: 50,
+            y: 300,
+            width: 40,
+            height: 60,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 5,
+            jumpPower: 15,
+            gravity: 0.8,
+            isJumping: false,
+            color: '#2C5530',
+            hatColor: '#8B4513'
+        };
+
+        // المتغيرات الخاصة باللعبة
+        let platforms = [];
+        let coins = [];
+        let enemies = [];
+        let stageGoals = [];
+        let keys = {};
+        let animationId;
+
+        // تهيئة المراحل
+        const stages = [
+            { // المرحلة 1
+                platforms: [
+                    {x: 0, y: 400, width: 800, height: 100, color: '#8B4513'}, // الأرض
+                    {x: 100, y: 320, width: 150, height: 20, color: '#8B4513'},
+                    {x: 350, y: 280, width: 120, height: 20, color: '#8B4513'},
+                    {x: 550, y: 240, width: 100, height: 20, color: '#8B4513'},
+                    {x: 700, y: 320, width: 100, height: 20, color: '#8B4513'}
+                ],
+                coins: [
+                    {x: 150, y: 280, collected: false},
+                    {x: 200, y: 280, collected: false},
+                    {x: 400, y: 240, collected: false},
+                    {x: 450, y: 240, collected: false},
+                    {x: 600, y: 200, collected: false},
+                    {x: 650, y: 200, collected: false},
+                    {x: 750, y: 280, collected: false}
+                ],
+                enemies: [
+                    {x: 300, y: 360, width: 40, height: 40, speed: 2, direction: 1, color: '#FF5252'}
+                ],
+                goal: {x: 750, y: 160, width: 30, height: 80, color: '#4CAF50'}
+            },
+            { // المرحلة 2
+                platforms: [
+                    {x: 0, y: 400, width: 800, height: 100, color: '#8B4513'},
+                    {x: 50, y: 320, width: 100, height: 20, color: '#8B4513'},
+                    {x: 200, y: 280, width: 120, height: 20, color: '#8B4513'},
+                    {x: 380, y: 240, width: 150, height: 20, color: '#8B4513'},
+                    {x: 600, y: 200, width: 100, height: 20, color: '#8B4513'},
+                    {x: 300, y: 350, width: 80, height: 20, color: '#8B4513', moving: true, moveRange: 150, moveSpeed: 1.5, moveDirection: 1}
+                ],
+                coins: [
+                    {x: 80, y: 280, collected: false},
+                    {x: 250, y: 240, collected: false},
+                    {x: 280, y: 240, collected: false},
+                    {x: 450, y: 200, collected: false},
+                    {x: 480, y: 200, collected: false},
+                    {x: 650, y: 160, collected: false},
+                    {x: 680, y: 160, collected: false}
+                ],
+                enemies: [
+                    {x: 150, y: 360, width: 40, height: 40, speed: 2.5, direction: 1, color: '#FF5252'},
+                    {x: 500, y: 360, width: 40, height: 40, speed: 1.5, direction: -1, color: '#FF5252'}
+                ],
+                goal: {x: 750, y: 100, width: 30, height: 80, color: '#4CAF50'}
+            },
+            { // المرحلة 3
+                platforms: [
+                    {x: 0, y: 400, width: 800, height: 100, color: '#8B4513'},
+                    {x: 50, y: 340, width: 80, height: 20, color: '#8B4513'},
+                    {x: 180, y: 300, width: 100, height: 20, color: '#8B4513'},
+                    {x: 330, y: 260, width: 120, height: 20, color: '#8B4513'},
+                    {x: 500, y: 220, width: 100, height: 20, color: '#8B4513'},
+                    {x: 650, y: 180, width: 150, height: 20, color: '#8B4513'},
+                    {x: 200, y: 350, width: 100, height: 20, color: '#8B4513', moving: true, moveRange: 200, moveSpeed: 2, moveDirection: 1},
+                    {x: 450, y: 310, width: 100, height: 20, color: '#8B4513', moving: true, moveRange: 150, moveSpeed: 1.5, moveDirection: -1}
+                ],
+                coins: [
+                    {x: 80, y: 300, collected: false},
+                    {x: 230, y: 260, collected: false},
+                    {x: 260, y: 260, collected: false},
+                    {x: 380, y: 220, collected: false},
+                    {x: 410, y: 220, collected: false},
+                    {x:
